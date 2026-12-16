@@ -1,0 +1,93 @@
+.import-body {padding: 20px 24px 24px; min-width:0;}
+.import-body h2 {font-size:var(--section-title);margin:16px 0 6px;}
+.import-body h3 {font-size:var(--content);margin:0 0 4px;}
+.import-body p {margin:5px 0 8px; overflow-wrap:anywhere;white-space:pre-line;}
+.import-controls {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;}
+.import-controls input {max-width:100%; min-width:0; font:inherit;}
+.import-body [hidden] {display:none;}
+.import-card {border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:13px 15px;overflow-wrap:anywhere;}
+.import-card dl:not(.evidence-columns, .case-reading-order) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.import-card dd {margin:3px 0 0;white-space:pre-line;}
+.import-card dt {font-weight:600;}
+.import-card summary {cursor:pointer;}
+.import-card > summary {font-weight:var(--heading-weight);}
+.import-card .outline-btn,.import-controls .outline-btn,.masthead .outline-btn{text-decoration:none;}
+.import-search {margin-block:12px;display:grid;gap:4px;max-width:300px;}
+.import-search input {min-height:36px;font:inherit;}
+@media(max-width:640px){.import-body{padding:14px;}.import-card dl:not(.evidence-columns, .case-reading-order){grid-template-columns:1fr;}.import-controls{align-items:flex-start;}}
+.import-guide { margin: 12px 0; }
+.import-guide li { margin-block: 4px; overflow-wrap: anywhere; }
+.file-picker label { display:inline-block;cursor:pointer; }.file-picker:focus-within label {outline:2px solid currentColor;outline-offset:3px;}
+.setup-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.setup-fields label,.setup-row label:not(.setup-checkbox){display:grid;gap:4px;}
+.setup-fields input,.setup-fields select,.setup-row textarea{width:100%;min-width:0;font:inherit;}
+.setup-row {border:1px solid var(--line);border-radius:6px;margin:12px 0;padding:10px;min-width:0;}
+.setup-row legend {font-weight:600;}
+.setup-row textarea {margin-bottom:5px;resize:vertical;}
+.setup-checkbox {display:flex;align-items:center;gap:6px;margin:8px 0;}
+.setup-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.setup-entry {margin:8px 0;}
+#setup-panel,#cases-panel {margin-top:12px;}
+
+.setup-entry > .setup-actions { gap: 5px 0; }
+.setup-entry > .setup-actions > button { padding: 3px 10px; }
+.setup-entry > .setup-actions > button:first-child { padding-inline-start: 0; }
+.setup-entry > .setup-actions > button + button { border-inline-start: 1px solid var(--line); }
+@media (max-width: 560px) {
+  .setup-entry > .setup-actions { align-items: flex-start; flex-direction: column; gap: 0; }
+  .setup-entry > .setup-actions > button { padding: 6px 0; }
+  .setup-entry > .setup-actions > button + button { border-inline-start: 0; border-top: 1px solid var(--line); }
+}
+
+#import-records > summary .import-records-heading { display: inline; font: inherit; margin: 0; }
+
+.import-warnings { margin:8px 0 16px; }
+.import-warnings ul { margin:0; padding-inline-start:20px; }
+.import-body .pattern-explanation, .import-body .evidence-finding { color:var(--ink); }
+.import-body .evidence-finding { margin-block:8px 12px; }
+.setup-entry > summary, .import-card.claim-source > summary { margin:0; }
+
+.import-card.pattern > details { justify-self:stretch; min-width:0; }
+
+.comparison-person { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.comparison-person h4 { font-size:var(--content); font-weight:var(--heading-weight); }
+.import-body .imported-comparison .comparison-result { margin:0; }
+.import-body .imported-comparison .comparison-sources .row-meta { font-size:var(--secondary); color:var(--muted); }
+.import-body .imported-comparison .comparison-sources .disclosure { padding-block:4px; }
+.import-body .imported-comparison .comparison-sources .disclosure > summary { font-weight:var(--content-weight); }
+
+.import-body .evidence-match .case-reading-order { margin:8px 0; }
+.import-body .evidence-match .case-reading-order dd,
+.import-body .evidence-match .case-reading-order p.case-work-result { margin:0; }
+.import-body .evidence-match .case-reading-order dd > .row-meta { margin:2px 0 0; }
+
+.import-hire { scroll-margin-block-start: var(--group-gap); }
+.import-hire .hire-context { font: var(--content-weight) var(--secondary)/1.5 var(--ui-font); color:var(--muted); }
+.import-body .pattern > p { margin:0; }
+.import-body .pattern > .disclosure { padding-block:4px; }
+.import-body .pattern > .disclosure > summary { font-weight:400; }
+.import-body .imported-comparison { padding:12px 0; border:0; border-top:1px solid var(--soft-line); border-radius:0; }
+.import-body .imported-comparison + .imported-comparison { margin-top:0; }
+.import-body .case-source-actions p { white-space:pre-line; }
+
+.import-hire > .case-view-link { margin:8px 0 0; font-weight:400; text-decoration:underline; text-underline-offset:3px; }
+.import-hire .evidence-columns dd > p:first-child { margin-top:0; }
+.import-body .question-stage { font-size:var(--secondary); color:var(--muted); }
+.import-body .evidence-columns .claim-source p { margin:4px 0; }
+
+.import-case-records-active > :not(#import-records) { display:none; }
+#import-record-view .table-wrap { overflow-x:auto; }
+#import-evidence-dialog .dialog-body > .outline-btn { margin-block:6px; }
+
+.import-case-table > .case-sort-bar { background:var(--wash); }
+
+.mapping-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-top:12px; }
+.mapping-top p { margin:0; }
+.mapping-sheet { border-top:1px solid var(--soft-line); margin-top:16px; padding-top:12px; }
+.mapping-sheet h4 { margin:0 0 4px; }
+.mapping-columns { display:flex; flex-wrap:wrap; gap:6px; padding:0; list-style:none; }
+.mapping-columns li { padding:3px 7px; background:var(--wash); border-radius:3px; overflow-wrap:anywhere; }
+.mapping-columns small { color:var(--muted); }
+.mapping-ids table { width:100%; table-layout:fixed; margin-top:8px; }
+.mapping-ids :is(th,td) { padding:5px; overflow-wrap:anywhere; }
+.mapping-copy { position:fixed; inset-inline-start:-9999px; }

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Hiring Signals</title>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./import.css">
+  <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./import-app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>Hiring Signals</span></div>
+      <nav class="view-switch" aria-label="Review views">
+        <button type="button" class="view-tab" data-view="home" aria-current="page">Hiring vs. probation</button>
+        <button type="button" class="view-tab" data-view="probation">Case records</button>
+      </nav>
+      <a class="view-tab import-link" href="./?setup">Setup / Import Data</a>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <section class="workspace" id="workspace" aria-labelledby="page-title">
+      <div class="section-head">
+        <div>
+          <h1 id="page-title" class="signals-title">Patterns worth reviewing</h1>
+          <p id="page-summary">See how interviews held up against what the job needed and what probation showed.</p>
+        </div>
+        <details class="page-utility" id="review-flags" hidden>
+          <summary>Review flags</summary>
+          <aside class="review-panel" id="sidebar" aria-label="Saved and dismissed flags">
+            <div id="queue-content"></div>
+          </aside>
+        </details>
+      </div>
+      <div id="review-content"></div>
+    </section>
+    <footer class="footer"><span id="demo-footer">Fictional demo data · </span>Saved reviews stay in this browser.</footer>
+  </main>
+<main id="setup-workspace" tabindex="-1" class="shell" hidden><section class="workspace" aria-labelledby="import-title">
+<div class="section-head"><div><h1 id="import-title">Setup / Import Data</h1><p>Start with the example roles or add your own. Then open Import cases and upload a matching workbook.</p></div></div>
+<div class="import-body">
+<div class="lens-controls" role="group" aria-label="Setup and import views">
+<button id="setup-tab" class="outline-btn" type="button" aria-controls="setup-panel">Roles, Skills &amp; Scorecards</button>
+<button id="cases-tab" class="outline-btn" type="button" aria-controls="cases-panel">Import cases</button>
+</div>
+<section id="setup-panel">
+<p class="row-meta">Setup is saved in this browser.</p>
+<p id="setup-status" role="status" tabindex="-1"></p>
+<div id="setup-content"></div></section>
+<section id="cases-panel" hidden>
+<p id="import-configured" class="row-meta"></p>
+<p id="import-setup-needed">Save an interview scorecard under Roles, Skills &amp; Scorecards before importing cases.</p>
+<div class="import-controls">
+<a href="./case-template.xlsx" class="outline-btn" download>Download example workbook</a>
+<span class="file-picker"><input id="workbook" type="file" class="sr-only" accept=".xlsx"><label class="outline-btn" for="workbook">Choose workbook to preview</label></span>
+<button id="clear" class="outline-btn" type="button" hidden>Clear imported cases and trial ideas</button>
+</div>
+<p class="row-meta">To try the 50 fictional cases, import the example workbook. Imported cases clear on reload. Saved setup stays.</p>
+<details class="disclosure import-guide"><summary>Workbook format</summary>
+<p>Keep the sheet names and column headers. Enter dates as text: YYYY-MM-DD.</p>
+<ul>
+<li><strong>Hires:</strong> One row per hire. Match <code>scorecard_id</code> to Setup. Add <code>behaviour_scorecard_id</code> if used. <code>probation_outcome</code>: pass, pass_with_development or fail.</li>
+<li><strong>Interview:</strong> Use one row per question. For a panel’s overall rating of a skill, use <code>record_type</code>: overall_skill and leave <code>question_id</code> blank. Leave the overall rating unrecorded if the panel didn’t give one. Older sheets without <code>record_type</code> are read as question records. <code>result</code>: met, partly_met, below_standard, tested_no_score, not_tested or unknown. Use not_tested only when the record confirms it.</li>
+<li><strong>Probation:</strong> Link <code>hire_id</code> and <code>skill_id</code>, or use <code>other_skill</code> for a finding outside the role definition. <code>probation_result</code>: Yes, No or Partially. <code>comments</code> are optional. Set the skill as a probation target in Setup. For a documented reason for the overall decision, use <code>decision_use</code>: cited. Put any distinct rationale in <code>decision_rationale</code>. Older workbooks with <code>observation</code> still work.</li>
+</ul></details>
+<div id="import-status" role="status" aria-live="polite"></div><div id="import-preview"></div>
+</section></div></section></main>
+  <main id="import-home" tabindex="-1" class="shell" hidden>
+    <section class="workspace" aria-labelledby="import-home-title">
+      <div class="section-head"><div><h1 id="import-home-title">Patterns worth reviewing</h1>
+        <p id="import-cohort"></p></div></div>
+      <div class="import-body" id="import-results"></div>
+    </section>
+  </main>
+  <dialog id="inspector" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div><p id="dialog-kicker" class="dialog-kicker"></p><h2 id="dialog-title" tabindex="-1"></h2></div>
+      <button class="icon-btn" type="button" id="close-inspector" aria-label="Close evidence" autofocus>×</button>
+    </div>
+    <div class="dialog-body" id="dialog-body"></div>
+    <div class="dialog-foot" id="dialog-foot" hidden></div>
+  </dialog>
+  <dialog id="import-evidence-dialog" class="skill-evidence-dialog" aria-labelledby="import-evidence-title">
+    <div class="dialog-head"><h2 id="import-evidence-title" tabindex="-1"></h2>
+      <button class="icon-btn" type="button" data-close-import-evidence aria-label="Close evidence" autofocus>×</button></div>
+    <div class="dialog-body"></div>
+    <div class="dialog-foot" hidden></div>
+  </dialog>
+  <dialog id="scorecard-dialog" aria-labelledby="scorecard-title">
+    <div class="dialog-head"><h2 id="scorecard-title">Interview scorecard</h2>
+      <button class="icon-btn" type="button" id="close-scorecard" aria-label="Close scorecard" autofocus>×</button></div>
+    <div class="dialog-body" id="scorecard-body"></div>
+  </dialog>
+  <div class="sr-only" id="live" role="status" aria-live="polite"></div>
+</body>
+</html>
+
