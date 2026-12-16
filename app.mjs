@@ -19,6 +19,8 @@ let queueRevision = 0;
 const workspace = document.querySelector('#review-content');
 const reviewFlags = document.querySelector('#review-flags');
 const reviewToggle = reviewFlags.querySelector('summary');
+const reviewFlagsHome = reviewFlags.parentElement;
+const phoneCaseToolbar = matchMedia('(max-width: 560px)');
 const sidebar = document.querySelector('#sidebar');
 const queueContent = document.querySelector('#queue-content');
 const dialog = document.querySelector('#inspector');
@@ -233,7 +235,9 @@ function caseControls(inCoverage = false) {
       (caseLens === value) + '">' + label + '</button>').join('') + '</div>') +
     '<div class="case-record-tools">' + (inCoverage ?
       button('Back to Case records','back-case-records','','outline-btn') :
-      button('Assessment coverage','coverage-view','','outline-btn')) + caseSearchButton() + '</div></div>';
+      button('Assessment coverage','coverage-view','','outline-btn')) + caseSearchButton() +
+    (inCoverage ? '' : '<details class="page-utility case-record-more" hidden><summary>More</summary><div class="case-record-more-menu"></div></details>') +
+    '</div></div>';
 }
 
 function renderCompanyValues() {
@@ -748,6 +752,30 @@ function renderHome() {
       '<div class="pattern-group-heading"><p>No patterns worth reviewing yet.</p>' + search + '</div>') + '</div>';
 }
 
+function syncCaseToolbar() {
+  const more = workspace.querySelector('.case-record-more');
+  if (!more) return;
+  const mobile = phoneCaseToolbar.matches;
+  const tools = more.parentElement;
+  const menu = more.querySelector('.case-record-more-menu');
+  const coverage = tools.querySelector('[data-action="coverage-view"]');
+  const roleTab = workspace.querySelector('[data-action="case-lens"][data-value="roles"]');
+  const coreTab = workspace.querySelector('[data-action="case-lens"][data-value="values"]');
+  roleTab.textContent = mobile ? 'Role skills' : 'Role requirements';
+  coreTab.textContent = mobile ? 'Core behaviours' : 'Core Behaviours';
+  if (mobile) {
+    menu.append(coverage, reviewFlags);
+    if (reviewFlags.open) more.open = true;
+  } else {
+    tools.prepend(coverage);
+    reviewFlagsHome.append(reviewFlags);
+    more.open = false;
+  }
+  more.hidden = !mobile;
+  fitReviewPanel();
+}
+phoneCaseToolbar.addEventListener('change', syncCaseToolbar);
+
 function renderWorkspace() {
   document.querySelectorAll('[data-view]').forEach(tab => {
     if (tab.dataset.view === view || (view === 'coverage' && tab.dataset.view === 'probation')) tab.setAttribute('aria-current','page');
@@ -761,7 +789,9 @@ function renderWorkspace() {
     'See which skills and behaviours have interview ratings and where records are missing.' :
     view === 'home' ? 'See how interview assessments held up during probation.' : 'Open an individual case, or browse probation evidence by skill.';
   reviewFlags.hidden = view === 'home';
+  if (reviewFlags.parentElement !== reviewFlagsHome) reviewFlagsHome.append(reviewFlags);
   workspace.innerHTML = isCoverage ? renderCoverage() : view === 'home' ? renderHome() : renderProbation();
+  syncCaseToolbar();
 }
 
 
@@ -1704,6 +1734,8 @@ async function saveReview(form, submitter) {
       notice.innerHTML = savedCaseFlagNotice(questionId,message);
       notice.querySelector('button').focus({preventScroll:true});
     } else if (form.isConnected && dialog.open) {
+      const more = reviewFlags.closest('.case-record-more');
+      if (more) more.open = true;
       reviewFlags.open = true;
       fitReviewPanel();
       renderSidebar();
@@ -1755,15 +1787,22 @@ function fitReviewPanel() {
 reviewFlags.addEventListener('toggle', fitReviewPanel);
 window.addEventListener('resize', fitReviewPanel);
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && reviewFlags.open && !dialog.open) {
+  if (event.key !== 'Escape' || dialog.open || scorecardDialog.open) return;
+  const more = workspace.querySelector('.case-record-more[open]');
+  if (reviewFlags.open) {
     reviewFlags.open = false;
     reviewToggle.focus();
+  } else if (more) {
+    more.open = false;
+    more.querySelector('summary').focus();
   }
 });
 document.addEventListener('pointerdown', event => {
   if (reviewFlags.open && !dialog.open && !reviewFlags.contains(event.target)) {
     reviewFlags.open = false;
   }
+  const more = workspace.querySelector('.case-record-more[open]');
+  if (more && !dialog.open && !more.contains(event.target)) more.open = false;
 });
 function updateCoverageView(control) {
   if(control.dataset.coverageTab) coverageView.kind=control.dataset.coverageTab;
@@ -1802,7 +1841,8 @@ document.addEventListener('click', event => {
     view = action === 'coverage-view' ? 'coverage' : 'probation';
     renderWorkspace();
     window.scrollTo({top:0,behavior:'instant'});
-    if (view === 'probation') workspace.querySelector('[data-action="coverage-view"]')?.focus();
+    if (view === 'probation') workspace.querySelector(phoneCaseToolbar.matches ?
+      '.case-record-more > summary' : '[data-action="coverage-view"]')?.focus();
     else workspace.querySelector('[data-action="back-case-records"]')?.focus();
     return;
   }

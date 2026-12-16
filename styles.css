@@ -1007,3 +1007,44 @@ dialog::backdrop { background: #25313e55; }
   .coverage-table tr[data-criterion] > * { width:auto; }
   .coverage-table .mobile-label { display:block; color:var(--muted); font-size:var(--secondary); }
 }
+
+/* The phone toolbar distinguishes the three views from secondary actions. */
+@media (max-width: 560px) {
+  #review-content .case-record-controls:has(.case-record-more) { gap: 2px; }
+  #review-content .case-record-controls:has(.case-record-more) .case-lenses {
+    width: 100%; display: grid; grid-template-columns: .85fr 1.08fr 1.2fr;
+    column-gap: 4px; border-bottom: 1px solid var(--line);
+  }
+  #review-content .case-record-controls .case-lenses > button {
+    min-height: 44px; padding: 3px 1px; border-radius: 0;
+    border: 0; border-bottom: 2px solid transparent;
+    color: var(--muted); background: transparent;
+    font-size: clamp(12px, 3.5vw, 14px); line-height: 1.2;
+  }
+  #review-content .case-record-controls .case-lenses > button[aria-pressed=true] {
+    color: var(--ink); background: transparent; border-bottom-color: var(--ink);
+  }
+  #review-content .case-record-controls .case-lenses > button:focus-visible { outline-offset: -3px; }
+  #review-content .case-record-controls:has(.case-record-more) .case-record-tools {
+    width: 100%; margin: 0; justify-content: space-between;
+  }
+  #review-content .case-record-tools:has(.case-record-more) > .case-search-trigger,
+  .case-record-more > summary {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px;
+    background: transparent; border: 0; font-size: 14px; font-weight: 550; color: var(--ink);
+  }
+
+  .case-record-more { position: relative; margin: 0; }
+  .case-record-more-menu {
+    position: absolute; z-index: 3; inset-block-start: 100%; inset-inline-end: 0;
+    width: 190px; max-width: calc(100vw - 42px);
+    padding: 4px; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--paper); box-shadow: 0 6px 22px #0002;
+  }
+  .case-record-more-menu > button,
+  .case-record-more-menu > details > summary {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    min-height: 44px; border: 0; text-align: start; font-size: 14px;
+  }
+  .case-record-more-menu #review-flags { margin: 0; }
+}

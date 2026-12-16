@@ -303,11 +303,8 @@ export function mountSetup(onChange){
     const company=setup.behaviourScorecards??[];
     const roles=entries(setup.roles,roleEntry),cards=entries(setup.scorecards,cardEntry),behaviourCards=entries(company,behaviourEntry);
     const archived=entries(setup.roles,roleEntry,true)+entries(setup.scorecards,cardEntry,true)+entries(company,behaviourEntry,true);
-    areaEl.innerHTML='<div class="import-controls example-setup-actions">' +
-      (hasExample(setup)?'':'<button type="button" class="outline-btn" id="use-example">Add example setup</button>') +
-      '<a href="./case-template.xlsx" class="outline-btn" download>Download 50-case example workbook</a>' +
-      (setup.scorecards.some(card=>!card.archived) ? '<button type="button" class="primary-btn" id="continue-to-import">Continue to import</button>' : '') +
-      '</div><section class="import-card"><h3>Roles and skills</h3>'+(roles||'<p>Add a role to import cases.</p>')+
+    areaEl.innerHTML=(hasExample(setup)?'':'<div class="import-controls example-setup-actions"><button type="button" class="outline-btn" id="use-example">Add example setup</button></div>') +
+      '<section class="import-card"><h3>Roles and skills</h3>'+(roles||'<p>Add a role to import cases.</p>')+
       '<button type="button" class="outline-btn" id="new-role">Add role</button></section>'+
       (roleDraft?roleForm(roleDraft):'')+
       '<section class="import-card"><h3>Interview Scorecards</h3>'+(cards||'<p>No interview scorecards saved yet.</p>')+
@@ -326,9 +323,7 @@ export function mountSetup(onChange){
     if(blocked)return;
     const b=e.target.closest('button');
     if(!b)return;
-    if(b.id==='continue-to-import'){
-      show('cases');btnCases.focus();
-    }else if(b.id==='copy-workbook-mapping'){
+    if(b.id==='copy-workbook-mapping'){
       const text=mappingText(setup);
       try { await navigator.clipboard.writeText(text); message.textContent='Workbook mapping copied.'; }
       catch {
