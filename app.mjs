@@ -1,9 +1,9 @@
-import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, interviewRatingsLine, scorecardButton, showScorecard } from './evidence-ui.mjs';
+import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, evidenceSuggestion, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=evidence-summary';
 import { createTrialNotes } from './trial-notes.mjs';
-import { fixtures } from './fixtures.mjs';
+import { fixtures } from './fixtures.mjs?v=evidence-summary';
 import { caseEvidence, caseRows, cohort, followThrough, interviewSkillRating, unique } from './core.mjs';
 import { interviewFinding, probationFindings } from './summaries.mjs';
-import { assessmentReviewFlags, behaviourFindingCopy, companyValueSummary, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalBdrDocumentationName, historicalHandoverName, interviewRatingBreakdown, matchesPatternRating, positiveBehaviourPatterns, probationFeedback, normaliseSkill as normaliseSkillText, outcomeEvidence, probationReasonPatterns, probationSignal, probationSkillStatus, probationExpectationAnswer, skillComparisonLabels, ratedPatternPopulation, reviewComparison, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation, topicFor, unaskedBehaviourPatterns } from './comparison.mjs';
+import { assessmentReviewFlags, behaviourFindingCopy, companyValueSummary, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalBdrDocumentationName, historicalHandoverName, matchesPatternRating, positiveBehaviourPatterns, probationFeedback, normaliseSkill as normaliseSkillText, outcomeEvidence, probationReasonPatterns, probationSignal, probationSkillStatus, probationExpectationAnswer, skillComparisonLabels, reviewComparison, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation, topicFor, unaskedBehaviourPatterns } from './comparison.mjs';
 import { additionsSinceDecision, createQueue, decisionLabels, evidenceKeys, flagDisposition, flagPopulation, populations } from './flags.mjs';
 
 const { criteria, sources } = fixtures;
@@ -456,8 +456,10 @@ function signalEvidence(flag) {
     '</summary><div class="standard-body">' +
     (flag.requirementInRole ? '<p>' + safe(sources[flag.rows[0].refs[0]]?.text ?? '') + '</p>' : '') +
     '</div></details>';
-  return '<div class="signal-intro"><p class="evidence-finding">' + safe(rolePatternPopulation(flag,cohortRows.map(row=>interviewSkillRating(row.assessment)))) + '</p>' +
-    interviewRatingsLine(roleFindingCopy(flag).interviewRatings) + ratedPatternContext(flag.kind,skill,cohortRows) + scorecardButton('pattern-scorecard',sources[shared] && shared) + standard + '</div>' +
+  const ratings = flag.rows.map(row => row.rating);
+  return '<div class="signal-intro">' +
+    patternEvidenceIntro(flag, skill, cohortRows, ratings, roleFindingCopy(flag).signal) +
+    scorecardButton('pattern-scorecard',sources[shared] && shared) + standard + '</div>' +
     '<section class="signal-matches"><h3 class="comparison-heading">Matching cases</h3>' +
     flag.rows.map((row,i) => {
       const current = rows.get(row.person.id);
@@ -474,16 +476,14 @@ function signalEvidence(flag) {
     (skill ? '' : inventoryCohort(flag));
 }
 
-function ratedPatternContext(kind,skill,rows) {
-  if (!['false-confidence','too-strict'].includes(kind)) return '';
-  const rated = rows.filter(row => matchesPatternRating(kind,interviewSkillRating(row.assessment)));
-  const missing = rated.filter(row => caseSkillAnswer(skill,row) === 'Not recorded').length;
-  const subject = skill.companyValue ? 'core behaviour' : 'skill';
-  const rating = kind === 'false-confidence' ? 'a Met interview rating' : 'a Partially met or Didn’t meet interview rating';
-  return '<p class="row-meta">The ' + rated.length + ' had completed probation reviews and ' + rating +
-    ' for this ' + subject + '. ' + (missing ? missing +
-      ' had no recorded probation result for this ' + subject + '.' :
-      ' All had a recorded probation result for this ' + subject + '.') + '</p>';
+function patternEvidenceIntro(flag, skill, rows, matchRatings, signal) {
+  return patternEvidenceSummary({
+    kind:flag.kind, count:flag.rows.length, subject:skill?.companyValue ? 'core behaviour' : 'skill',
+    rows:skill && ['false-confidence','too-strict'].includes(flag.kind) ? rows.map(row => ({
+      rating:interviewSkillRating(row.assessment), result:caseSkillAnswer(skill,row)
+    })) : [],
+    matchRatings, signal, fallback:rolePatternPopulation(flag,rows.map(row=>interviewSkillRating(row.assessment)))
+  });
 }
 
 function patternException(flag,others,missing = []) {
@@ -672,6 +672,7 @@ function behaviourOmissionBody(finding) {
   const scorecards = matching.map(row => patternScorecardRef(skill,row));
   const shared = scorecards && sharedScorecard(scorecards);
   return '<p class="evidence-finding">'+safe(skippedBehaviourPopulation(finding))+'</p>'+
+    evidenceSuggestion(behaviourFindingCopy(matching.length,true).signal) +
     scorecardButton('pattern-scorecard',shared) + caseStandard(skill,scorecards) +
     '<section class="signal-matches"><h3 class="comparison-heading">Matching cases</h3>'+
     matching.map((row,i)=>comparisonCard(skill,row,shared ? '' : scorecards[i])).join('')+'</section>'+
@@ -1605,9 +1606,10 @@ function renderEvidence() {
     const valueKind = evidenceView.valuePatternKind;
     const matchRatings = valueKind ? rows.filter(row=>caseId.split(',').includes(row.candidate.id))
       .map(row=>interviewSkillRating(row.assessment)) : [];
-    body = (valueKind ? '<p class="evidence-finding">' + safe(ratedPatternPopulation({kind:valueKind,rows:matchRatings},
-      rows.map(row=>interviewSkillRating(row.assessment)),'core behaviour')) + '</p>' +
-      interviewRatingsLine(interviewRatingBreakdown(matchRatings)) + ratedPatternContext(valueKind,criterion,rows) : '') + reviewBody(criterion, kind, rows, eligible, examples) +
+    body = (valueKind ? '<div class="signal-intro">' +
+      patternEvidenceIntro({kind:valueKind,rows:matchRatings},criterion,rows,matchRatings,
+        behaviourFindingCopy(matchRatings.length,false,valueKind === 'too-strict' ? matchRatings : null).signal) +
+      '</div>' : '') + reviewBody(criterion, kind, rows, eligible, examples) +
       (valueKind ? extraReviewTools(trialNotes.editor((valueKind==='too-strict' ? 'positive:' : 'rating:') + id)) : '');
     evidenceView.eligibleCaseIds = eligibleCaseIds;
     evidenceView.examples = examples;

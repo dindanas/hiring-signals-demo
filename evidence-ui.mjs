@@ -1,3 +1,5 @@
+import {interviewRatingBreakdown,matchesPatternRating} from './comparison.mjs';
+
 const escape = value => String(value ?? '').replace(/[<>&"']/g, char =>
   ({ '<':'&lt;', '>':'&gt;', '&':'&amp;', '"':'&quot;', "'":'&#39;' })[char]);
 
@@ -36,6 +38,36 @@ export function gapLine(kind, gaps) {
 
 export function interviewRatingsLine(breakdown) {
   return breakdown ? '<p class="pattern-interview-ratings"><strong>Interview ratings:</strong> ' + escape(breakdown) + '</p>' : '';
+}
+
+export function evidenceSuggestion(signal) {
+  return signal ? '<p class="evidence-suggestion">' + escape(signal) + '</p>' : '';
+}
+
+export function patternEvidenceSummary({kind, count, subject = 'skill', rows, matchRatings, signal, fallback}) {
+  const rated = ['false-confidence','too-strict'].includes(kind);
+  const comparable = rated ? rows.filter(row => matchesPatternRating(kind,row.rating)) : [];
+  const paired = comparable.filter(row => ['Yes','No','Partially'].includes(row.result));
+  const missing = comparable.length - paired.length;
+  const cohortRatings = paired.map(row => row.rating);
+  let finding;
+  if (!rated) finding = fallback;
+  else if (paired.length < count) finding = count + ' matching cases. A comparable total is unavailable.';
+  else if (kind === 'false-confidence') {
+    finding = count + ' of ' + paired.length + ' hires who met interview expectations for this ' + subject +
+      ' didn’t meet them during probation.';
+  } else {
+    const partial = cohortRatings.includes('Partially met');
+    const missed = cohortRatings.includes('Didn’t meet');
+    const contrast = partial && missed ? 'didn’t meet or only partially met' : partial ? 'only partially met' : 'didn’t meet';
+    finding = count + ' of ' + paired.length + ' hires who ' + contrast + ' interview expectations for this ' +
+      subject + ' met them during probation.';
+  }
+  const split = new Set(matchRatings).size > 1 ? interviewRatingsLine(interviewRatingBreakdown(matchRatings)) : '';
+  const note = missing ? '<p class="row-meta">' + missing + (missing === 1 ? ' completed probation review didn’t' :
+    ' completed probation reviews didn’t') + ' record a result for this ' + subject + ' and ' +
+    (missing === 1 ? 'isn’t' : 'aren’t') + ' included in the comparison.</p>' : '';
+  return '<p class="evidence-finding">' + escape(finding) + '</p>' + evidenceSuggestion(signal) + split + note;
 }
 
 export const caseSortColumns = {
