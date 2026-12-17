@@ -3,7 +3,7 @@ import { createTrialNotes } from './trial-notes.mjs';
 import { fixtures } from './fixtures.mjs?v=pattern-evidence-cleanup';
 import { caseEvidence, caseRows, cohort, followThrough, interviewSkillRating, unique } from './core.mjs';
 import { interviewFinding, probationFindings } from './summaries.mjs';
-import { assessmentReviewFlags, behaviourFindingCopy, companyValueSummary, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalBdrDocumentationName, historicalHandoverName, matchesPatternRating, positiveBehaviourPatterns, probationFeedback, normaliseSkill as normaliseSkillText, outcomeEvidence, probationReasonPatterns, probationSignal, probationSkillStatus, probationExpectationAnswer, skillComparisonLabels, reviewComparison, roleFindingCopy, rolePatternPopulation, skippedBehaviourEvidenceFinding, skippedBehaviourPopulation, topicFor, unaskedBehaviourPatterns } from './comparison.mjs?v=pattern-evidence-cleanup';
+import { assessmentReviewFlags, behaviourFindingCopy, companyValueSummary, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalBdrDocumentationName, historicalHandoverName, matchesPatternRating, positiveBehaviourPatterns, probationFeedback, normaliseSkill as normaliseSkillText, outcomeEvidence, probationReasonPatterns, probationSignal, probationSkillStatus, probationExpectationAnswer, skillComparisonLabels, reviewComparison, roleFindingCopy, rolePatternPopulation, skippedBehaviourEvidenceFinding, topicFor, unaskedBehaviourPatterns } from './comparison.mjs?v=pattern-evidence-cleanup';
 import { additionsSinceDecision, createQueue, decisionLabels, evidenceKeys, flagDisposition, flagPopulation, populations } from './flags.mjs';
 
 const { criteria, sources } = fixtures;
@@ -249,9 +249,6 @@ function renderCompanyValues() {
     const stats = companyValueSummary(fixtures,rows);
     const collapsed = !expandedSkills.has(skill.id);
     const detailsId = 'behaviour-cases-' + skill.id;
-    const omission = unaskedBehaviourPatterns(fixtures,[skill])[0];
-    const missed = omission ? '<p>'+safe(skippedBehaviourPopulation(omission))+' '+
-      button('View behaviour evidence','behaviour-omission',skill.id)+'</p>' : '';
     const repeated = stats.mismatches.length > 1 ?
       '<p><strong>Worth reviewing:</strong> ' + stats.mismatches.length + ' hires were rated Met for this core behaviour in the interview and didn’t meet expectations during probation. ' +
       button('View those cases','value-mismatches',skill.id) + '</p>' : '';
@@ -260,7 +257,7 @@ function renderCompanyValues() {
       'data-action="toggle-skill" data-value="' + safe(skill.id) + '" aria-expanded="' + !collapsed + '" aria-controls="' +
       detailsId + '">' + safe(topicFor(skill).title) + '</button></h3>' +
       '<div id="' + detailsId + '" data-skill-record="' + safe(skill.id) + '"' + (collapsed ? ' hidden' : '') + '>' +
-      '<div class="behaviour-summary"><p class="row-meta">' + stats.scored + ' of ' + stats.total + ' had an interview rating recorded.</p>' + missed + repeated + '</div>' +
+      '<div class="behaviour-summary"><p class="row-meta">' + stats.scored + ' of ' + stats.total + ' had an interview rating recorded.</p>' + repeated + '</div>' +
       caseSortBar(skill) +
       '<div class="table-wrap behaviour-table case-ratings-table"><table aria-label="' + safe(topicFor(skill).title) + ' cases">' +
       caseColumnGroup() + '<thead><tr>' + caseTableColumns.map(([key,label])=>sortHeader(skill,key,label)).join('') +
@@ -402,20 +399,19 @@ function patternCard(finding) {
 
 function behaviourPatternCards() {
   function card(skill, count, kind, ratings) {
-    const {outcome, contrast, signal, tone, interviewRatings} = behaviourFindingCopy(count,kind==='not-asked',ratings);
-    const action = kind==='not-asked' ? 'behaviour-omission' : kind==='rating-positive' ? 'value-positives' : 'value-mismatches';
+    const {outcome, contrast, signal, tone, interviewRatings} = behaviourFindingCopy(count,false,ratings);
+    const action = kind==='rating-positive' ? 'value-positives' : 'value-mismatches';
     return {count,html:findingCard('Core behaviour',topicFor(skill).title,{
       ...outcomeHeadline(outcome,contrast,tone ?? 'concern'),signal,interviewRatings
     },action,skill.id,kind)};
   }
-  const omissions = unaskedBehaviourPatterns(fixtures).map(f => card(f.skill,f.matching.length,'not-asked'));
   const mismatches = criteria.filter(skill => skill.companyValue).flatMap(skill => {
     const {mismatches} = companyValueSummary(fixtures,followThrough(fixtures,skill));
     return mismatches.length < 2 ? [] : [card(skill,mismatches.length,'rating-gap')];
   });
   const positives = positiveBehaviourPatterns(fixtures).map(({skill,matching}) =>
     card(skill,matching.length,'rating-positive',matching.map(row=>interviewSkillRating(row.assessment))));
-  return [...omissions,...mismatches,...positives].sort((a,b) => b.count - a.count).map(item => item.html);
+  return [...mismatches,...positives].sort((a,b) => b.count - a.count).map(item => item.html);
 }
 
 function patternsSection(title, id, cards) {
@@ -673,20 +669,13 @@ function behaviourOmissionBody(finding) {
   const shared = scorecards && sharedScorecard(scorecards);
   return '<div class="signal-intro"><p class="evidence-finding">'+safe(skippedBehaviourEvidenceFinding(finding))+'</p>'+
     evidenceSuggestion(behaviourFindingCopy(matching.length,true).signal) +
-    scorecardButton('pattern-scorecard',shared) + caseStandard(skill,scorecards) + '</div>' +
+    scorecardButton('pattern-scorecard',shared) + '</div>' +
     '<section class="signal-matches"><h3 class="comparison-heading">Matching cases</h3>'+
-    matching.map((row,i)=>comparisonCard(skill,row,shared ? '' : scorecards[i])).join('')+'</section>'+
-    otherReviews(finding.completedSkips.filter(row=>!matching.includes(row) &&
-      probationSignal(row.observations)==='demonstrated'),skill,'Hires who showed the behaviour');
+    matching.map((row,i)=>comparisonCard(skill,row,shared ? '' : scorecards[i])).join('')+'</section>';
 }
 
 function extraReviewTools(content) {
   return '<details class="disclosure review-tools"><summary>Review tools</summary>' + content + '</details>';
-}
-
-function probationReasonContext(skillId) {
-  const reason = skillId && probationReasonPatterns(fixtures).find(item => item.skillId === skillId);
-  return reason ? '<p class="row-meta">Also noted as a reason in ' + reason.rows.length + ' of ' + reason.total + ' failed probations.</p>' : '';
 }
 
 function probationOnlyPatterns(ranked) {
@@ -717,7 +706,7 @@ function probationOnlyEvidence(finding) {
   return '<p class="evidence-finding">The review listed this gap as a reason in ' + finding.rows.length + ' of ' + finding.total +
     ' failed probations ' + (finding.scope === 'Core behaviour' ? 'across roles' : 'for this role') +
     '. This does not show how well the interview tested it.</p>' +
-    scorecardButton('pattern-scorecard',shared) + (skill ? caseStandard(skill,scorecards) : '') +
+    scorecardButton('pattern-scorecard',shared) + (skill && !skill.companyValue ? caseStandard(skill,scorecards) : '') +
     finding.rows.map(({person,evidence,rating},i) => {
       if (rows[i]) return comparisonCard(skill,rows[i],shared ? '' : scorecards[i]);
       const observations = skill ? person.probation.observations.filter(item =>
@@ -747,9 +736,11 @@ function renderFailedCases() {
 }
 
 function renderHome() {
-  const ranked = signals();
+  const allSignals = signals();
+  // Skipped assessments belong in Assessment coverage, not rated comparisons.
+  const ranked = allSignals.filter(signal => ['false-confidence','too-strict'].includes(signal.kind));
   const crossRole = behaviourPatternCards();
-  const probationOnly = probationOnlyPatterns(ranked);
+  const probationOnly = probationOnlyPatterns(allSignals);
   return '<div class="alignment-home">' +
     (ranked.length || crossRole.length || probationOnly.length ?
       patternsSection('Role-specific patterns','role-patterns',ranked.map(patternCard)) +
@@ -1263,7 +1254,8 @@ function reviewBody(criterion, kind, rows, eligible, examples) {
   return patternContext(criterion,evidenceView.caseId) +
     (!grouped ? '<p class="row-meta">' + rows.length + ' completed probation reviews. ' + missingInterview +
       ' had no recorded interview rating. ' + missingProbation + ' had no recorded probation result.</p>' : '') +
-    scorecardButton('pattern-scorecard',shared) + caseStandard(criterion,scorecards) +
+    scorecardButton('pattern-scorecard',shared) +
+    (criterion.companyValue && evidenceView.valuePatternKind ? '' : caseStandard(criterion,scorecards)) +
     (grouped ? '<h3 class="comparison-heading">Matching cases</h3>' : '') +
     (grouped ? affected.map((item,i) => comparisonCard(criterion,item,shared ? '' : scorecards[i])).join('') +
       (notable ? comparisonException(flag,notable,criterion) : '') +
@@ -1567,7 +1559,7 @@ function renderEvidence() {
     if (signal) evidenceView.scope = signal.scope;
     title = signal ? patternName(signal) : 'Flag no longer active';
     kicker = signal?.scope ?? '';
-    body = signal ? signalEvidence(signal) + probationReasonContext(signal.skillId) +
+    body = signal ? signalEvidence(signal) +
       extraReviewTools((signal.skillId ? button('Compare all cases for this skill','compare-cases',
         signal.skillId + ':' + signal.rows.map(row => row.person.id).join(','),'text-btn') +
         button('Review interview coverage','coverage',signal.skillId,'text-btn') : '') +
@@ -1582,7 +1574,7 @@ function renderEvidence() {
     const finding = unaskedBehaviourPatterns(fixtures,[criterion])[0];
     title = topicFor(criterion).title;
     kicker = 'Core behaviour';
-    body = finding ? behaviourOmissionBody(finding) + probationReasonContext(id) +
+    body = finding ? behaviourOmissionBody(finding) +
       extraReviewTools(button('Review interview coverage','coverage',criterion.id,'text-btn') +
         trialNotes.editor('omission:' + id)) : '<p>No repeated documented omissions.</p>';
   } else if (kind === 'flag') {
