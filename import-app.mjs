@@ -3,7 +3,7 @@ import { createTrialNotes } from './trial-notes.mjs';
 import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, matchesPatternRating, probationFeedback, skillComparisonLabels, probationReasonPatterns, ratedPatternPopulation, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation } from './comparison.mjs';
 import { evidenceRows } from './import-model.mjs';
 import { caseSheets, prepareCases } from './import-setup.mjs';
-import { mountSetup } from './import-setup-ui.mjs';
+import { mountSetup } from './import-setup-ui.mjs?v=setup-sections';
 import { readWorkbook } from './import-xlsx.mjs';
 const file=document.querySelector('#workbook'), preview=document.querySelector('#import-preview');
 const results=document.querySelector('#import-results'), status=document.querySelector('#import-status');
