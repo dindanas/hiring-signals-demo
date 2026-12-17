@@ -17,6 +17,8 @@ const queue = createQueue();
 const queueChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('hiring-feedback-loop-v5') : null;
 let queueRevision = 0;
 const workspace = document.querySelector('#review-content');
+const homeCaseSearch = document.querySelector('#home-case-search');
+homeCaseSearch.innerHTML = caseSearchButton();
 const reviewFlags = document.querySelector('#review-flags');
 const reviewToggle = reviewFlags.querySelector('summary');
 const reviewFlagsHome = reviewFlags.parentElement;
@@ -382,12 +384,16 @@ function findingCard(scope, title, story, action, id, type, evidenceLabel = 'Vie
     '<span class="pattern-outcome pattern-outcome--' + (emphasis.tone === 'strength' ? 'strength' : 'concern') + '">' +
       safe(emphasis.outcome) + '</span>' + safe(emphasis.context) :
     safe(story.summary);
-  const heading = action === 'assessment-signal' ? '<h3 class="pattern-role">' + safe(scope) +
-    '</h3><p class="pattern-skill"><span>Skill:</span> ' + safe(title) + '</p>' :
+  const heading = action === 'assessment-signal' ? rolePatternHeading(scope,title) :
     '<h3 class="pattern-behaviour">Core behaviour: ' + safe(title) + '</h3>';
   return '<article class="pattern"' + marker + '>' + heading +
     '<p class="pattern-explanation">' + comparison + '</p>' + signalLine(story.signal) +
     '<div class="pattern-actions">' + button(evidenceLabel,action,id,'pattern-link') + '</div></article>';
+}
+
+function rolePatternHeading(role, skill) {
+  return '<h3 class="pattern-role">' + safe(role) +
+    '<span class="pattern-skill"> · <strong>Skill:</strong> ' + safe(skill) + '</span></h3>';
 }
 
 function patternCard(finding) {
@@ -412,9 +418,9 @@ function behaviourPatternCards() {
   return [...omissions,...mismatches,...positives].sort((a,b) => b.count - a.count).map(item => item.html);
 }
 
-function patternsSection(title, id, cards, tools = '') {
+function patternsSection(title, id, cards) {
   return cards.length ? '<section class="pattern-group" aria-labelledby="' + id + '">' +
-    '<div class="pattern-group-heading"><h2 id="' + id + '">' + safe(title) + '</h2>' + tools +
+    '<div class="pattern-group-heading"><h2 id="' + id + '">' + safe(title) + '</h2>' +
     '</div><div class="alignment-list">' + cards.join('') + '</div></section>' : '';
 }
 
@@ -694,7 +700,7 @@ function probationOnlyCard(finding) {
   const title = safe(extraTitle(finding.title));
   const heading = finding.scope === 'Core behaviour' ?
     '<h3 class="pattern-behaviour">Core behaviour: ' + title + '</h3>' :
-    '<h3 class="pattern-role">' + safe(finding.scope) + '</h3><p class="pattern-skill"><span>Skill:</span> ' + title + '</p>';
+    rolePatternHeading(finding.scope,extraTitle(finding.title));
   return '<article class="pattern" data-probation-pattern>' + heading +
     '<p class="pattern-explanation">' + finding.rows.length + ' of ' + finding.total + ' failed probations</p>' +
     '<p class="row-meta">Probation records only</p>' +
@@ -743,13 +749,12 @@ function renderHome() {
   const ranked = signals();
   const crossRole = behaviourPatternCards();
   const probationOnly = probationOnlyPatterns(ranked);
-  const search = caseSearchButton();
   return '<div class="alignment-home">' +
     (ranked.length || crossRole.length || probationOnly.length ?
-      patternsSection('Role-specific patterns','role-patterns',ranked.map(patternCard),search) +
-      patternsSection('Cross-role patterns','cross-role-patterns',crossRole,ranked.length ? '' : search) +
-      patternsSection('Probation patterns','probation-patterns',probationOnly.map(probationOnlyCard),ranked.length || crossRole.length ? '' : search) :
-      '<div class="pattern-group-heading"><p>No patterns worth reviewing yet.</p>' + search + '</div>') + '</div>';
+      patternsSection('Role-specific patterns','role-patterns',ranked.map(patternCard)) +
+      patternsSection('Core behaviour patterns','cross-role-patterns',crossRole) +
+      patternsSection('Probation patterns','probation-patterns',probationOnly.map(probationOnlyCard)) :
+      '<p>No patterns worth reviewing yet.</p>') + '</div>';
 }
 
 function syncCaseToolbar() {
@@ -788,6 +793,7 @@ function renderWorkspace() {
   document.querySelector('#page-summary').textContent = isCoverage ?
     'See which skills and behaviours have interview ratings and where records are missing.' :
     view === 'home' ? 'See how interview assessments held up during probation.' : 'Open an individual case, or browse probation evidence by skill.';
+  homeCaseSearch.hidden = view !== 'home';
   reviewFlags.hidden = view === 'home';
   if (reviewFlags.parentElement !== reviewFlagsHome) reviewFlagsHome.append(reviewFlags);
   workspace.innerHTML = isCoverage ? renderCoverage() : view === 'home' ? renderHome() : renderProbation();
