@@ -304,15 +304,15 @@ export function mountSetup(onChange){
     const roles=entries(setup.roles,roleEntry),cards=entries(setup.scorecards,cardEntry),behaviourCards=entries(company,behaviourEntry);
     const archived=entries(setup.roles,roleEntry,true)+entries(setup.scorecards,cardEntry,true)+entries(company,behaviourEntry,true);
     areaEl.innerHTML=(hasExample(setup)?'':'<div class="import-controls example-setup-actions"><button type="button" class="outline-btn" id="use-example">Add example setup</button></div>') +
-      '<section class="import-card"><h3>Roles and skills</h3>'+(roles||'<p>Add a role to import cases.</p>')+
-      '<button type="button" class="outline-btn" id="new-role">Add role</button></section>'+
+      '<section class="import-card setup-section" aria-labelledby="setup-roles-title"><h3 id="setup-roles-title">Roles and skills</h3>'+(roles||'<p>Add a role to import cases.</p>')+
+      '<footer class="setup-section-footer"><button type="button" class="outline-btn" id="new-role">Add a role</button></footer></section>'+
       (roleDraft?roleForm(roleDraft):'')+
-      '<section class="import-card"><h3>Interview Scorecards</h3>'+(cards||'<p>No interview scorecards saved yet.</p>')+
-      (setup.roles.some(r=>!r.archived)?'<button type="button" class="outline-btn" id="new-card">Add interview scorecard</button>':'<p>Add a role first.</p>')+'</section>'+
+      '<section class="import-card setup-section" aria-labelledby="setup-scorecards-title"><h3 id="setup-scorecards-title">Interview Scorecards</h3>'+(cards||'<p>No interview scorecards saved yet.</p>')+
+      (setup.roles.some(r=>!r.archived)?'<footer class="setup-section-footer"><button type="button" class="outline-btn" id="new-card">Add an interview scorecard</button></footer>':'<p>Add a role first.</p>')+'</section>'+
       (scoreDraft?cardForm(scoreDraft):'')+
-      '<section class="import-card"><h3>Core Behaviours</h3>'+
+      '<section class="import-card setup-section" aria-labelledby="setup-behaviours-title"><h3 id="setup-behaviours-title">Core Behaviours</h3>'+
       (behaviourCards||'<p>No company-wide behaviour scorecards saved yet.</p>')+
-      '<button type="button" class="outline-btn" id="new-behaviour-card">Add Core Behaviour Scorecard</button></section>'+
+      '<footer class="setup-section-footer"><button type="button" class="outline-btn" id="new-behaviour-card">Add a core behaviour scorecard</button></footer></section>'+
       (behaviourDraft?behaviourForm(behaviourDraft):'')+
       (archived?'<details class="disclosure"><summary>Archived setup</summary>'+archived+'</details>':'')+
       workbookMapping(setup)+

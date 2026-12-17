@@ -91,3 +91,17 @@
 .mapping-ids table { width:100%; table-layout:fixed; margin-top:8px; }
 .mapping-ids :is(th,td) { padding:5px; overflow-wrap:anywhere; }
 .mapping-copy { position:fixed; inset-inline-start:-9999px; }
+
+/* Setup lists: distinguish section headings and section actions from entries. */
+#setup-content > .setup-section { margin-block: 16px; }
+#setup-content > .setup-section > h3 {
+  font-size: calc(var(--content) + 2px);
+  font-weight: var(--heading-weight);
+  margin-block-end: 10px;
+}
+#setup-content > .setup-section > .setup-entry > summary { font-weight: 600; }
+#setup-content > .setup-section > .setup-section-footer {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 12px;
+  padding-block-start: 12px;
+}
