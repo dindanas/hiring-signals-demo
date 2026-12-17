@@ -1,8 +1,8 @@
 import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=pattern-evidence-cleanup';
 import { createTrialNotes } from './trial-notes.mjs';
-import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, probationFeedback, skillComparisonLabels, probationReasonPatterns, roleFindingCopy, rolePatternPopulation, skippedBehaviourEvidenceFinding } from './comparison.mjs?v=pattern-evidence-cleanup';
+import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, probationFeedback, skillComparisonLabels, probationReasonPatterns, roleFindingCopy, rolePatternPopulation } from './comparison.mjs?v=pattern-evidence-cleanup';
 import { evidenceRows } from './import-model.mjs';
-import { caseSheets, prepareCases } from './import-setup.mjs';
+import { caseSheets, prepareCases } from './import-setup.mjs?v=coverage-pattern-separation';
 import { mountSetup } from './import-setup-ui.mjs?v=setup-sections';
 import { readWorkbook } from './import-xlsx.mjs';
 const file=document.querySelector('#workbook'), preview=document.querySelector('#import-preview');
@@ -227,20 +227,19 @@ function corePatterns(){
   return [...(model.behaviourFindings??[])].sort((a,b)=>b.matching.length-a.matching.length).map(f=>{
     const others=f.display.filter(row=>!row.matches);
     const matches=f.display.filter(row=>row.matches);
-    const story=behaviourFindingCopy(f.matching.length,!f.rated,f.kind==='too-strict' ? matches.map(row=>row.rating) : null);
-    return '<section class="import-card pattern" data-cross-role-pattern data-behaviour-finding="'+(f.kind==='too-strict'?'rating-positive':f.rated?'rating-gap':'not-asked')+'"><div class="pattern-role-line"><h3 class="pattern-behaviour">Core behaviour: '+
+    const story=behaviourFindingCopy(f.matching.length,false,f.kind==='too-strict' ? matches.map(row=>row.rating) : null);
+    return '<section class="import-card pattern" data-cross-role-pattern data-behaviour-finding="'+(f.kind==='too-strict'?'rating-positive':'rating-gap')+'"><div class="pattern-role-line"><h3 class="pattern-behaviour">Core behaviour: '+
       escape(f.skill.title)+'</h3><span class="row-meta">Scorecard '+escape(f.scorecard)+'</span></div>'+
       '<p class="pattern-explanation"><span class="pattern-outcome pattern-outcome--'+(story.tone??'concern')+'">'+escape(story.outcome)+'</span>'+escape(story.contrast)+'</p>'+
       '<p class="pattern-signal"><strong>Signal:</strong> '+escape(story.signal)+'</p>'+
       '<details class="disclosure"><summary>View evidence</summary>'+
-      importedPatternIntro(f.kind,f.display,matches,story,f.rated ? '' : skippedBehaviourEvidenceFinding(f),'core behaviour') +
+      importedPatternIntro(f.kind,f.display,matches,story,'','core behaviour') +
       importedScorecard(f.display[0].hire,f.display[0].skillId) +
-      '<details class="case-standard"><summary>Company-wide expectation</summary><p class="standard-body">' + escape(f.skill.requirement) + '</p></details>' +
       '<h4 class="comparison-heading">Matching cases</h4>'+f.display.filter(row=>row.matches).map(row=>comparison(row,{behaviour:true})).join('')+
       (others.length?'<details class="disclosure"><summary>Other cases ('+others.length+')</summary>'+others.map(row=>comparison(row,{behaviour:true})).join('')+'</details>':'')+
       '<details class="disclosure review-tools"><summary>Review tools</summary>'+
       compareButton('Review interview coverage',f.display[0].hire,f.skill.importSkillId,true,'interview','text-btn')+
-      trialNotes.editor((f.kind==='too-strict'?'positive:':f.rated?'rating:':'omission:')+f.scorecard+':'+f.skill.id)+'</details></details></section>';
+      trialNotes.editor((f.kind==='too-strict'?'positive:':'rating:')+f.scorecard+':'+f.skill.id)+'</details></details></section>';
   }).join('');
 }
 function importedProbationReasons(dataset, comparisons, core = false) {
@@ -276,16 +275,15 @@ function render(){
     model.roleCount + (model.roleCount === 1 ? ' role' : ' roles') + ' · ' + model.plans.length +
     (model.plans.length === 1 ? ' interview scorecard' : ' interview scorecards');
   const probationOnly = [...importedProbationReasons(model,model.flags),
-    ...(model.companyModel?importedProbationReasons(model.companyModel,(model.behaviourFindings??[]).map(item=>({skillId:item.skill.id})),true):[])];
-  const recurringReasons = importedProbationReasons(model,[]);
+    ...(model.companyModel?importedProbationReasons(model.companyModel,[...(model.behaviourFindings??[]),...(model.behaviourOmissions??[])].map(item=>({skillId:item.skill.id})),true):[])];
+  const ratedFlags = model.flags.filter(flag => ['false-confidence','too-strict'].includes(flag.kind));
   results.innerHTML='<h2 tabindex="-1">Patterns worth reviewing</h2>'+
-    (!model.flags.length&&!model.behaviourFindings?.length&&!probationOnly.length?'<p>No repeated patterns supported by the imported records.</p>'+
+    (!ratedFlags.length&&!model.behaviourFindings?.length&&!probationOnly.length?'<p>No repeated patterns supported by the imported records.</p>'+
       (model.warnings.some(w=>w.includes('has no overall interview rating'))?'<p><a href="#import-role-coverage" data-open-coverage>Check missing interview ratings</a></p>':''):'')+
-    model.flags.map(flag=>{
+    ratedFlags.map(flag=>{
       const all=evidenceRows(model,flag), matching=all.filter(row=>row.matches), others=all.filter(row=>!row.matches);
       const story=roleFindingCopy(flag);
       const context=rolePatternPopulation(flag,all.map(row=>row.rating));
-      const reason=recurringReasons.find(item=>item.skillId===flag.skillId && item.cohort===matching[0].hire.plan_id);
       return '<section class="import-card pattern"><div class="pattern-role-line"><h3 class="pattern-role">'+escape(flag.scope)+
         '</h3><span class="row-meta">Scorecard '+escape(matching[0].hire.plan_id)+'</span></div>'+
         '<p class="pattern-skill"><span>Skill:</span> '+escape(flag.title)+'</p>'+
@@ -293,7 +291,6 @@ function render(){
         '<p class="pattern-signal"><strong>Signal:</strong> '+escape(story.signal)+'</p>'+
         '<details class="disclosure"><summary>View evidence</summary>'+
         importedPatternIntro(flag.kind,all,matching,story,context)+
-        (reason?'<p class="row-meta">Also noted as a reason in '+reason.rows.length+' of '+reason.total+' failed probations.</p>':'')+
         importedScorecard(matching[0].hire,matching[0].hire.plan.skills.has(matching[0].skillId) ? matching[0].skillId : undefined) +
         (matching[0].skillId ? '<details class="case-standard"><summary>What the job required</summary><p class="standard-body">' +
           escape(matching[0].hire.plan.role.skills.get(matching[0].skillId).expectation) + '</p></details>' : '') +

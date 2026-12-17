@@ -228,7 +228,8 @@ export function prepareCases(workbook,setup){
     return [{skill,rows,matching:rows.filter(row=>mismatches.includes(row.candidate.id)),rated:true,kind:'false-confidence'}];
   });
   const positives=positiveBehaviourPatterns(shared.data,shared.data.criteria).map(f=>({...f,rated:true}));
-  const behaviourFindings=[...omissions,...ratingGaps,...positives].map(f=>{
+  // Skipped questions remain coverage data, not rated comparisons.
+  const behaviourFindings=[...ratingGaps,...positives].map(f=>{
     const card=shared.hires.find(h=>h.hire_id===f.rows[0].candidate.id).plan_id;
     return {...f,scorecard:card,mode:versions.find(v=>v.id===card).mode,
       display:f.rows.map(row=>{
@@ -242,7 +243,7 @@ export function prepareCases(workbook,setup){
   const byHire=new Map(shared.hires.map(h=>[h.hire_id,h]));
   for(const h of m.hires)h.company=byHire.get(h.hire_id);
   return {...m,plans:m.plans.filter(plan=>used.has(plan.plan_id)),errors:[],warnings:[...m.warnings,...shared.warnings.map(x=>'Core Behaviours: '+x)].map(friendly),
-    behaviourFindings,companyModel:shared};
+    behaviourFindings,behaviourOmissions:omissions,companyModel:shared};
 }
 export function deriveSetup(workbook) {
   const table=sheet=>{
