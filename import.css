@@ -93,11 +93,24 @@
 .mapping-copy { position:fixed; inset-inline-start:-9999px; }
 
 /* Setup lists: distinguish section headings and section actions from entries. */
-#setup-content > .setup-section { margin-block: 16px; }
+#setup-content > .setup-section {
+  --setup-pad-block: 13px;
+  --setup-pad-inline: 15px;
+  margin-block: 16px;
+  padding: var(--setup-pad-block) var(--setup-pad-inline);
+}
 #setup-content > .setup-section > h3 {
   font-size: calc(var(--content) + 2px);
   font-weight: var(--heading-weight);
-  margin-block-end: 10px;
+  background: var(--canvas);
+  border-block-end: 1px solid var(--line);
+  border-radius: 7px 7px 0 0;
+  margin: calc(-1 * var(--setup-pad-block)) calc(-1 * var(--setup-pad-inline)) 0;
+  padding: var(--setup-pad-block) var(--setup-pad-inline) 10px;
+}
+#setup-content > .setup-section > h3 + .setup-entry {
+  border-block-start: 0;
+  margin-block-start: 0;
 }
 #setup-content > .setup-section > .setup-entry > summary { font-weight: 600; }
 #setup-content > .setup-section > .setup-section-footer {
