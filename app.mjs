@@ -752,7 +752,7 @@ function renderHome() {
   return '<div class="alignment-home">' +
     (ranked.length || crossRole.length || probationOnly.length ?
       patternsSection('Role-specific patterns','role-patterns',ranked.map(patternCard)) +
-      patternsSection('Core behaviour patterns','cross-role-patterns',crossRole) +
+      patternsSection('Cross-role patterns','cross-role-patterns',crossRole) +
       patternsSection('Probation patterns','probation-patterns',probationOnly.map(probationOnlyCard)) :
       '<p>No patterns worth reviewing yet.</p>') + '</div>';
 }

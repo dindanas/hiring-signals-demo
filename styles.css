@@ -1052,10 +1052,34 @@ dialog::backdrop { background: #25313e55; }
 
 /* Public demo pattern overview: section hierarchy, not outcome styling. */
 #home-case-search { flex: 0 0 auto; align-self: center; }
+.alignment-home .pattern-group:is([aria-labelledby="role-patterns"], [aria-labelledby="cross-role-patterns"]) {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding-top: 0;
+  background: var(--paper);
+}
 .alignment-home .pattern-group:is([aria-labelledby="role-patterns"], [aria-labelledby="cross-role-patterns"]) > .pattern-group-heading {
   background: var(--canvas);
   border-bottom: 1px solid var(--line);
-  padding: 9px 14px;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 0;
+  padding: 9px 18px;
+}
+.alignment-home .pattern-group:is([aria-labelledby="role-patterns"], [aria-labelledby="cross-role-patterns"]) > .alignment-list {
+  gap: 0;
+}
+.alignment-home .pattern-group:is([aria-labelledby="role-patterns"], [aria-labelledby="cross-role-patterns"]) > .alignment-list > .pattern {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.alignment-home .pattern-group:is([aria-labelledby="role-patterns"], [aria-labelledby="cross-role-patterns"]) > .alignment-list > .pattern + .pattern {
+  border-top: 1px solid var(--soft-line);
+}
+@media (max-width: 420px) {
+  .alignment-home .pattern-group:is([aria-labelledby="role-patterns"], [aria-labelledby="cross-role-patterns"]) > .pattern-group-heading {
+    padding-inline: 14px;
+  }
 }
 .alignment-home .pattern-role > .pattern-skill {
   font-size: var(--body, 14px);
