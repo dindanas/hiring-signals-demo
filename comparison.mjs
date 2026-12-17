@@ -296,6 +296,11 @@ export function rolePatternPopulation(flag,ratings) {
     ' hires with completed reviews on this scorecard had a gap noted in probation, and ' + state + '.';
 }
 
+export function skippedBehaviourEvidenceFinding(finding) {
+  return finding.matching.length + ' of ' + finding.completedSkips.length +
+    ' hires who weren’t asked about this behaviour fell short on it during probation and didn’t pass.';
+}
+
 export function skippedBehaviourPopulation(finding) {
   const count = finding.matching.length;
   const demonstrated = finding.completedSkips.filter(row => !finding.matching.includes(row) &&

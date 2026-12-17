@@ -1,9 +1,9 @@
-import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, evidenceSuggestion, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=evidence-summary';
+import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, evidenceSuggestion, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=pattern-evidence-cleanup';
 import { createTrialNotes } from './trial-notes.mjs';
-import { fixtures } from './fixtures.mjs?v=evidence-summary';
+import { fixtures } from './fixtures.mjs?v=pattern-evidence-cleanup';
 import { caseEvidence, caseRows, cohort, followThrough, interviewSkillRating, unique } from './core.mjs';
 import { interviewFinding, probationFindings } from './summaries.mjs';
-import { assessmentReviewFlags, behaviourFindingCopy, companyValueSummary, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalBdrDocumentationName, historicalHandoverName, matchesPatternRating, positiveBehaviourPatterns, probationFeedback, normaliseSkill as normaliseSkillText, outcomeEvidence, probationReasonPatterns, probationSignal, probationSkillStatus, probationExpectationAnswer, skillComparisonLabels, reviewComparison, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation, topicFor, unaskedBehaviourPatterns } from './comparison.mjs';
+import { assessmentReviewFlags, behaviourFindingCopy, companyValueSummary, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalBdrDocumentationName, historicalHandoverName, matchesPatternRating, positiveBehaviourPatterns, probationFeedback, normaliseSkill as normaliseSkillText, outcomeEvidence, probationReasonPatterns, probationSignal, probationSkillStatus, probationExpectationAnswer, skillComparisonLabels, reviewComparison, roleFindingCopy, rolePatternPopulation, skippedBehaviourEvidenceFinding, skippedBehaviourPopulation, topicFor, unaskedBehaviourPatterns } from './comparison.mjs?v=pattern-evidence-cleanup';
 import { additionsSinceDecision, createQueue, decisionLabels, evidenceKeys, flagDisposition, flagPopulation, populations } from './flags.mjs';
 
 const { criteria, sources } = fixtures;
@@ -671,9 +671,9 @@ function behaviourOmissionBody(finding) {
   const {skill,matching}=finding;
   const scorecards = matching.map(row => patternScorecardRef(skill,row));
   const shared = scorecards && sharedScorecard(scorecards);
-  return '<p class="evidence-finding">'+safe(skippedBehaviourPopulation(finding))+'</p>'+
+  return '<div class="signal-intro"><p class="evidence-finding">'+safe(skippedBehaviourEvidenceFinding(finding))+'</p>'+
     evidenceSuggestion(behaviourFindingCopy(matching.length,true).signal) +
-    scorecardButton('pattern-scorecard',shared) + caseStandard(skill,scorecards) +
+    scorecardButton('pattern-scorecard',shared) + caseStandard(skill,scorecards) + '</div>' +
     '<section class="signal-matches"><h3 class="comparison-heading">Matching cases</h3>'+
     matching.map((row,i)=>comparisonCard(skill,row,shared ? '' : scorecards[i])).join('')+'</section>'+
     otherReviews(finding.completedSkips.filter(row=>!matching.includes(row) &&
@@ -1048,17 +1048,16 @@ function sharedScorecard(refs) {
 
 function patternRatings(rating, interview, answer, comments, behaviour = false) {
   const labels = skillComparisonLabels(behaviour);
-  return '<div class="pattern-ratings">' + evidenceColumns(['No score recorded','Not asked'].includes(rating) ? 'Not recorded' : rating,interview,
+  return '<div class="pattern-ratings">' + evidenceColumns(rating === 'No score recorded' ? 'Not recorded' : rating,interview,
     '<strong class="comparison-result probation-skill-result">' + ratingValue(answer) + '</strong>' + comments,
     '',labels.interview,labels.probation) + '</div>';
 }
 
 function patternCaseComparison(skill,row,scorecard,data = fixtures,focused = false) {
-  const skipped = interviewSkillRating(row.assessment) === 'Not asked' ? '<p class="row-meta">Question not asked</p>' : '';
   const source = sources[row.assessment.ref];
   const interviewNotes = source?.kind === 'Stage record' ? [] :
     unique([row.assessment.summary,source?.text]).map(text=>'<p>' + safe(text) + '</p>');
-  const interview = skipped + (interviewNotes.length ? '<details class="claim-source"><summary>Interview notes</summary>' +
+  const interview = (interviewNotes.length ? '<details class="claim-source"><summary>Interview notes</summary>' +
     interviewNotes.join('') + '</details>' : '') + scorecardButton(focused ? 'skill-scorecard' : 'pattern-scorecard',scorecard);
   const {finding,context} = probationFindings(row);
   const feedback = row.observations.some(item => item.signal !== 'Not recorded' && item.note?.trim()) ? probationFeedback(finding) : '';

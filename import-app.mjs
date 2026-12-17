@@ -1,6 +1,6 @@
-import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=evidence-summary';
+import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=pattern-evidence-cleanup';
 import { createTrialNotes } from './trial-notes.mjs';
-import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, probationFeedback, skillComparisonLabels, probationReasonPatterns, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation } from './comparison.mjs';
+import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, probationFeedback, skillComparisonLabels, probationReasonPatterns, roleFindingCopy, rolePatternPopulation, skippedBehaviourEvidenceFinding } from './comparison.mjs?v=pattern-evidence-cleanup';
 import { evidenceRows } from './import-model.mjs';
 import { caseSheets, prepareCases } from './import-setup.mjs';
 import { mountSetup } from './import-setup-ui.mjs?v=setup-sections';
@@ -195,7 +195,7 @@ function importedScorecard(hire,skillId) {
 function ratingColumns(r,{behaviour=false,scorecard=false}={}) {
   const skill = r.hire.plan.role.skills.get(r.skillId);
   const labels = skillComparisonLabels(behaviour);
-  const rating = ['Met','Partially met','Didn’t meet'].includes(r.rating) ? r.rating : 'Not recorded';
+  const rating = ['Met','Partially met','Didn’t meet'].includes(r.rating) ? r.rating : r.rating === 'Question not asked' ? 'Not asked' : 'Not recorded';
   return '<div class="pattern-ratings"><dl class="evidence-columns"><div><dt>' + labels.interview +
     '</dt><dd><span class="comparison-result">' + ratingMarkup(rating) + '</span>' +
     (r.skillId ? interviewEvidence(r.hire,r.skillId) : '') + (scorecard ? importedScorecard(r.hire,r.skillId) : '') +
@@ -233,7 +233,7 @@ function corePatterns(){
       '<p class="pattern-explanation"><span class="pattern-outcome pattern-outcome--'+(story.tone??'concern')+'">'+escape(story.outcome)+'</span>'+escape(story.contrast)+'</p>'+
       '<p class="pattern-signal"><strong>Signal:</strong> '+escape(story.signal)+'</p>'+
       '<details class="disclosure"><summary>View evidence</summary>'+
-      importedPatternIntro(f.kind,f.display,matches,story,f.rated ? '' : skippedBehaviourPopulation(f),'core behaviour') +
+      importedPatternIntro(f.kind,f.display,matches,story,f.rated ? '' : skippedBehaviourEvidenceFinding(f),'core behaviour') +
       importedScorecard(f.display[0].hire,f.display[0].skillId) +
       '<details class="case-standard"><summary>Company-wide expectation</summary><p class="standard-body">' + escape(f.skill.requirement) + '</p></details>' +
       '<h4 class="comparison-heading">Matching cases</h4>'+f.display.filter(row=>row.matches).map(row=>comparison(row,{behaviour:true})).join('')+
