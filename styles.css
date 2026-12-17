@@ -703,6 +703,7 @@ dialog::backdrop { background: #25313e55; }
 .pattern-scope.row-meta { margin: 0 0 2px; }
 .pattern-outcome { font-weight: var(--heading-weight); }
 .evidence-finding { font-size: var(--content); color: var(--ink); }
+.evidence-suggestion { text-decoration: underline; text-underline-offset: .16em; }
 .signal-intro { max-width: none; gap: var(--group-gap); }
 .signal-matches, .signal-notes { margin-top: var(--group-gap); }
 .signal-matches > h3 { margin-bottom: 8px; }

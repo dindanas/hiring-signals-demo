@@ -1,6 +1,6 @@
-import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, interviewRatingsLine, scorecardButton, showScorecard } from './evidence-ui.mjs';
+import { assessmentCounts, assessmentStatus, assessmentTabs, coverageTable, caseColumnGroup, caseSortButtonText, caseSortColumns, caseTableColumns, compareCaseRatings, gapLegend, gapLine, patternEvidenceSummary, scorecardButton, showScorecard } from './evidence-ui.mjs?v=evidence-summary';
 import { createTrialNotes } from './trial-notes.mjs';
-import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, matchesPatternRating, probationFeedback, skillComparisonLabels, probationReasonPatterns, ratedPatternPopulation, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation } from './comparison.mjs';
+import { behaviourFindingCopy, feedbackOnlyLabel, explicitProbationLabel, distinctDecisionRationale, isHistoricalGap, historicalHandoverName, probationFeedback, skillComparisonLabels, probationReasonPatterns, roleFindingCopy, rolePatternPopulation, skippedBehaviourPopulation } from './comparison.mjs';
 import { evidenceRows } from './import-model.mjs';
 import { caseSheets, prepareCases } from './import-setup.mjs';
 import { mountSetup } from './import-setup-ui.mjs?v=setup-sections';
@@ -215,14 +215,12 @@ function comparison(r,options={}) {
     ratingColumns(r,options) + viewCaseButton(r.hire.hire_id) + '</article>';
 }
 
-function ratedPopulationNote(kind,rows,subject='skill') {
-  if (!['false-confidence','too-strict'].includes(kind)) return '';
-  const rated = rows.filter(row => matchesPatternRating(kind,row.rating));
-  const missing = rated.filter(row => probationAnswer(row.hire.plan.role.skills.get(row.skillId),row.probation) === 'Not recorded').length;
-  const rating = kind === 'false-confidence' ? 'a Met interview rating' : 'a Partially met or Didn’t meet interview rating';
-  return '<p class="row-meta">The ' + rated.length + ' had completed probation reviews and ' + rating +
-    ' for this ' + subject + '. ' + (missing ? missing + ' had no recorded probation result for this ' +
-      subject + '.' : 'All had a recorded probation result for this ' + subject + '.') + '</p>';
+function importedPatternIntro(kind, rows, matching, story, fallback, subject='skill') {
+  return patternEvidenceSummary({
+    kind, count:matching.length, subject, matchRatings:matching.map(row=>row.rating), signal:story.signal, fallback,
+    rows:rows.map(row=>({rating:row.rating,
+      result:probationAnswer(row.hire.plan.role.skills.get(row.skillId),row.probation)}))
+  });
 }
 
 function corePatterns(){
@@ -230,15 +228,12 @@ function corePatterns(){
     const others=f.display.filter(row=>!row.matches);
     const matches=f.display.filter(row=>row.matches);
     const story=behaviourFindingCopy(f.matching.length,!f.rated,f.kind==='too-strict' ? matches.map(row=>row.rating) : null);
-    const population=f.rated ? ratedPatternPopulation({kind:f.kind,rows:matches},
-      f.display.map(row=>row.rating),'core behaviour') : skippedBehaviourPopulation(f);
     return '<section class="import-card pattern" data-cross-role-pattern data-behaviour-finding="'+(f.kind==='too-strict'?'rating-positive':f.rated?'rating-gap':'not-asked')+'"><div class="pattern-role-line"><h3 class="pattern-behaviour">Core behaviour: '+
       escape(f.skill.title)+'</h3><span class="row-meta">Scorecard '+escape(f.scorecard)+'</span></div>'+
       '<p class="pattern-explanation"><span class="pattern-outcome pattern-outcome--'+(story.tone??'concern')+'">'+escape(story.outcome)+'</span>'+escape(story.contrast)+'</p>'+
       '<p class="pattern-signal"><strong>Signal:</strong> '+escape(story.signal)+'</p>'+
       '<details class="disclosure"><summary>View evidence</summary>'+
-      '<p class="evidence-finding">'+escape(population)+'</p>'+interviewRatingsLine(story.interviewRatings)+
-      (f.rated ? ratedPopulationNote(f.kind,f.display,'core behaviour') : '') +
+      importedPatternIntro(f.kind,f.display,matches,story,f.rated ? '' : skippedBehaviourPopulation(f),'core behaviour') +
       importedScorecard(f.display[0].hire,f.display[0].skillId) +
       '<details class="case-standard"><summary>Company-wide expectation</summary><p class="standard-body">' + escape(f.skill.requirement) + '</p></details>' +
       '<h4 class="comparison-heading">Matching cases</h4>'+f.display.filter(row=>row.matches).map(row=>comparison(row,{behaviour:true})).join('')+
@@ -297,9 +292,8 @@ function render(){
         '<p class="pattern-explanation"><span class="pattern-outcome pattern-outcome--'+story.tone+'">'+escape(story.outcome)+'</span>'+escape(story.contrast)+'</p>'+
         '<p class="pattern-signal"><strong>Signal:</strong> '+escape(story.signal)+'</p>'+
         '<details class="disclosure"><summary>View evidence</summary>'+
-        '<p class="evidence-finding">'+escape(context)+'</p>'+interviewRatingsLine(story.interviewRatings)+
+        importedPatternIntro(flag.kind,all,matching,story,context)+
         (reason?'<p class="row-meta">Also noted as a reason in '+reason.rows.length+' of '+reason.total+' failed probations.</p>':'')+
-        ratedPopulationNote(flag.kind,all) +
         importedScorecard(matching[0].hire,matching[0].hire.plan.skills.has(matching[0].skillId) ? matching[0].skillId : undefined) +
         (matching[0].skillId ? '<details class="case-standard"><summary>What the job required</summary><p class="standard-body">' +
           escape(matching[0].hire.plan.role.skills.get(matching[0].skillId).expectation) + '</p></details>' : '') +
